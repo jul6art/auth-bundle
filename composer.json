@@ -28,6 +28,7 @@
         "api-platform/core": "^5.0",
         "endroid/qr-code": "^6.2",
         "friendsofphp/php-cs-fixer": "^3.95.27",
+        "friendsoftwig/twigcs": "^6.7",
         "gesdinet/jwt-refresh-token-bundle": "^2.3.1",
         "lexik/jwt-authentication-bundle": "^3.2",
         "phpstan/extension-installer": "^1.4.3",
@@ -107,10 +108,12 @@
         "phpstan": "phpstan analyse --memory-limit=1G",
         "rector": "rector process",
         "rector-check": "rector process --dry-run",
+        "twigcs": "twigcs . --exclude '#^(vendor|var|node_modules)/#' --severity warning",
         "test": "phpunit",
         "qa": [
             "@cs-check",
             "@rector-check",
+            "@twigcs",
             "@phpstan",
             "@test"
         ]

@@ -364,11 +364,12 @@ Quality assurance
 -----------------
 
 ```shell
-composer qa           # coding standards, Rector, static analysis and tests
+composer qa           # coding standards (PHP and Twig), Rector, static analysis and tests
 composer test         # PHPUnit
 composer phpstan      # PHPStan, level max
 composer cs           # PHP-CS-Fixer, writes the fixes
 composer rector       # Rector, writes the fixes
+composer twigcs       # twigcs, the Twig coding standard (read-only: it has no fixer)
 ```
 
 License
