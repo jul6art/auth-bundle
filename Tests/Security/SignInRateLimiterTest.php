@@ -122,7 +122,8 @@ final class SignInRateLimiterTest extends TestCase
     {
         $limiter = $this->limiter();
         $requests = new RequestStack();
-        $listener = new LoginThrottlingListener($requests, $limiter, false);
+        // Named: Symfony 8.2 inserted `?string $limiterName` third, `$stateless` keeps its name on 7.4 and 8.2.
+        $listener = new LoginThrottlingListener($requests, $limiter, stateless: false);
         $authenticator = self::createStub(AuthenticatorInterface::class);
         $passport = new SelfValidatingPassport(new UserBadge('mine@example.test'));
 

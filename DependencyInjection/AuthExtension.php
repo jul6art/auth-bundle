@@ -368,7 +368,8 @@ class AuthExtension extends Extension implements PrependExtensionInterface
     {
         $enabled = false;
         foreach ($container->getExtensionConfig($this->getAlias()) as $config) {
-            if (!\array_key_exists('api', $config)) {
+            // Symfony types each entry `mixed`: a configuration file holds what its author wrote.
+            if (!\is_array($config) || !\array_key_exists('api', $config)) {
                 continue;
             }
 
@@ -391,7 +392,7 @@ class AuthExtension extends Extension implements PrependExtensionInterface
         // `enabled` only: the rest of the tree is processed by load(), where an `%env(bool:…)%` placeholder
         // stays one — resolved here, it would be a string a boolean node refuses.
         $enabled = array_map(
-            static fn (array $config): array => \array_key_exists('enabled', $config) ? ['enabled' => $config['enabled']] : [],
+            static fn (mixed $config): array => \is_array($config) && \array_key_exists('enabled', $config) ? ['enabled' => $config['enabled']] : [],
             $container->getExtensionConfig($this->getAlias()),
         );
         $configs = $container->resolveEnvPlaceholders($enabled, true);

@@ -185,10 +185,15 @@ final class ApiSignInTest extends WebTestCase
         self::assertSame(1, preg_match('#https://a\.test/password/([^\s"<]+)#', (string) $email->getTextBody(), $match));
         $token = rawurldecode($match[1]);
 
-        // An unknown address gets the same answer, and no e-mail (the count is the request's).
+        // An unknown address gets the same answer, and no e-mail. Asked of the recipients, not of the count: Symfony 8.2
+        // keeps the previous request's e-mail in the logger of a kernel that is not rebooted, where 7.4 started afresh.
         $this->json('a', 'POST', '/api/password/forgot', ['email' => 'nobody@example.test']);
         self::assertResponseStatusCodeSame(202);
-        self::assertEmailCount(0);
+        $toUnknown = array_filter(
+            self::getMailerMessages(),
+            static fn (object $message): bool => $message instanceof Email && 'nobody@example.test' === $message->getTo()[0]->getAddress(),
+        );
+        self::assertSame([], $toUnknown, 'No e-mail tells an unknown address it was asked about.');
 
         $this->json('b', 'POST', '/api/password/reset', ['token' => $token, 'password' => 'another long passphrase']);
         self::assertResponseStatusCodeSame(422);
