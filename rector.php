@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
 use Rector\Config\RectorConfig;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 
@@ -31,8 +30,6 @@ return RectorConfig::configure()
     ->withAttributesSets(symfony: true, doctrine: true, phpunit: true)
     ->withComposerBased(doctrine: true, symfony: true, phpunit: true)
     ->withSkip([
-        // Pure helpers are deliberately static: it documents that they touch no state.
-        LocallyCalledStaticMethodToNonStaticRector::class,
         // Doctrine entities keep their mapped properties out of the constructor.
         ClassPropertyAssignToConstructorPromotionRector::class => [
             __DIR__.'/Entity',
