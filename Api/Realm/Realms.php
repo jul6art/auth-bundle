@@ -27,6 +27,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *     issuer: string,
  *     mail: array{from: string, reset_links: array<string, string>, html_template: string, text_template: string, subject: string, translation_domain: string},
  *     oidc?: array{enabled: bool, issuer: string|null, client_id: string|null, client_secret: string|null, backchannel: string|null, after_sign_in: string, sign_in_page: string, methods: list<string>},
+ *     code_sign_in?: array{enabled: bool, ttl: string, html_template: string, text_template: string, subject: string},
  * }
  */
 final class Realms
@@ -66,6 +67,12 @@ final class Realms
                     $realm['oidc']['after_sign_in'],
                     $realm['oidc']['sign_in_page'],
                     $realm['oidc']['methods'],
+                ) : null,
+                true === ($realm['code_sign_in']['enabled'] ?? false) ? new CodeSignInSettings(
+                    $realm['code_sign_in']['ttl'],
+                    $realm['code_sign_in']['html_template'],
+                    $realm['code_sign_in']['text_template'],
+                    $realm['code_sign_in']['subject'],
                 ) : null,
             );
         }

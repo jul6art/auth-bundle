@@ -125,6 +125,38 @@ auth:
 - An application that serves several realms binds each access token to its realm (an audience), as it binds
   each host to its firewall: the bundle cannot know which host is whose.
 
+**Signing in by a code received by e-mail (2.14).** A realm may let its accounts sign in without a password: they
+ask for a code, receive six digits by e-mail, and give them back.
+
+```yaml
+auth:
+    api:
+        realms:
+            shop:
+                # …
+                two_factor: optional          # the code is the account's only factor: its realm may not demand another
+                code_sign_in:
+                    enabled: true
+                    ttl: '10 minutes'         # the defaults
+                    html_template: '@Auth/emails/login_code.html.twig'
+                    text_template: '@Auth/emails/login_code.txt.twig'
+                    subject: login_code.subject
+```
+
+- `POST /api/login/code` `{email, locale?}` answers 202 `status.code.sent` for every address, known or not: nothing
+  tells who has an account. An address asks five codes an hour at most, a client twenty (429
+  `error.login.too_many_attempts`). A new code replaces the previous one.
+- `POST /api/login/code/verify` `{email, code, remember?}`: the code serves once, within its time, five tries at most;
+  then the cookies of any sign-in, `status.signed_in`. Otherwise 401 `error.code.invalid`, whatever went wrong.
+- Only an account that implements `Api\Account\CodeSignInAccountInterface` and says it signs in so, active, whose realm
+  demands no second factor of it, ever receives a code. Give it to the accounts without a password.
+- An address the realm does not know receives a code only if the application provisions accounts: it aliases
+  `Api\CodeSignIn\CodeSignInProvisionerInterface` to a service, which creates the account once the address proved it is
+  its own; the answer then says `created: true`.
+- The two routes come with `routes/api.php` and answer 404 where the realm does not enable the code; they pass
+  through the realm's API firewall (`^/api`). The codes are kept hashed, with their counters, in a filesystem pool of
+  the bundle (`auth.sign_in_codes.cache`). The e-mail speaks French, English and German.
+
 **The budget of wrong codes (2.5).** Six digits fall in a million attempts, and a firewall's
 `login_throttling` counts per (identifier, IP) over a minute: a client that changes its address gets five more.
 An account has five wrong codes per quarter of an hour, whatever its address; then even the right code is

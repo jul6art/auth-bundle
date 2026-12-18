@@ -25,6 +25,7 @@ final readonly class Realm
      * @param class-string                        $resetPasswordRequestClass a symfonycasts reset request entity, whose repository implements its interface
      * @param array<string, string>               $resetLinks                the reset screen by language, `{token}` in place of the token
      * @param OidcSettings|null                   $oidc                      its sign-in through an OpenID provider, if enabled
+     * @param CodeSignInSettings|null             $code                      its sign-in by a code received by e-mail, if enabled (2.14)
      */
     public function __construct(
         public string $name,
@@ -41,6 +42,7 @@ final readonly class Realm
         public string $subject,
         public string $translationDomain,
         public ?OidcSettings $oidc = null,
+        public ?CodeSignInSettings $code = null,
     ) {
     }
 

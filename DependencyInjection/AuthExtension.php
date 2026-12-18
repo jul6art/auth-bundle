@@ -115,6 +115,8 @@ class AuthExtension extends Extension implements PrependExtensionInterface
         new PhpFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'))->load('api.php');
         $this->loadOidc($realms, $container);
         $this->loadTwoFactorThrottling($api['two_factor_throttling'] ?? null, $container);
+        // The codes of the sign-in by e-mail and their counters (2.14), hashed: a filesystem pool of the bundle.
+        $container->setDefinition('auth.sign_in_codes.cache', new ChildDefinition('cache.adapter.filesystem'))->addTag('cache.pool');
         $this->loadPasswordReset($api['password_reset'] ?? null, $container);
     }
 

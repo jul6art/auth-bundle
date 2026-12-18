@@ -1,0 +1,17 @@
+{# The e-mail of the sign-in by code (2.14), in the language of the account or of the request (TemplatedEmail::locale). #}
+{% trans_default_domain 'auth_emails' %}
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+    <meta charset="utf-8">
+    <title>{{ 'login_code.subject'|trans({'%app%': app, '%code%': code}) }}</title>
+</head>
+<body>
+    <p>{% if name %}{{ 'login_code.greeting'|trans({'%name%': name}) }}{% else %}{{ 'login_code.hello'|trans }}{% endif %}</p>
+    <p>{{ 'login_code.intro'|trans({'%app%': app}) }}</p>
+    <p style="font-size: 28px; font-weight: bold; letter-spacing: 6px;">{{ code }}</p>
+    <p>{{ 'login_code.expiry'|trans({'%minutes%': minutes}) }}</p>
+    <p>{{ 'login_code.ignore'|trans }}</p>
+    <p>— {{ app }}</p>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% trans_default_domain 'auth_emails' %}
+{% if name %}{{ 'login_code.greeting'|trans({'%name%': name}) }}{% else %}{{ 'login_code.hello'|trans }}{% endif %}
+
+{{ 'login_code.intro'|trans({'%app%': app}) }}
+
+{{ code }}
+
+{{ 'login_code.expiry'|trans({'%minutes%': minutes}) }}
+
+{{ 'login_code.ignore'|trans }}
+
+— {{ app }}

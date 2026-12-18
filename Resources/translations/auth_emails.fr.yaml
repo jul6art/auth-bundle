@@ -5,3 +5,10 @@ password_reset:
     action: 'Choisir un nouveau mot de passe'
     expiry: 'Ce lien est valable une heure, et ne sert qu’une fois.'
     ignore: 'Si vous n’êtes pas à l’origine de cette demande, ignorez ce message : votre mot de passe ne change pas.'
+login_code:
+    subject: '%code% — votre code de connexion à %app%'
+    greeting: 'Bonjour %name%,'
+    hello: 'Bonjour,'
+    intro: 'Voici votre code pour vous connecter à %app% :'
+    expiry: 'Il est valable %minutes% minutes, et ne sert qu’une fois.'
+    ignore: 'Si vous n’êtes pas à l’origine de cette demande, ignorez ce message : personne ne peut se connecter sans ce code.'

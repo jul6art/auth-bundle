@@ -7,6 +7,7 @@ namespace Jul6Art\AuthBundle\Tests\Api;
 use ApiPlatform\Symfony\Bundle\ApiPlatformBundle;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Gesdinet\JWTRefreshTokenBundle\GesdinetJWTRefreshTokenBundle;
+use Jul6Art\AuthBundle\Api\CodeSignIn\CodeSignInProvisionerInterface;
 use Jul6Art\AuthBundle\Api\Security\ApiEntryPoint;
 use Jul6Art\AuthBundle\Api\Security\LoginFailureHandler;
 use Jul6Art\AuthBundle\Api\Security\LoginSuccessHandler;
@@ -16,6 +17,7 @@ use Jul6Art\AuthBundle\Api\Security\TwoFactorRequiredHandler;
 use Jul6Art\AuthBundle\Api\Security\TwoFactorSuccessHandler;
 use Jul6Art\AuthBundle\Api\Security\UserChecker;
 use Jul6Art\AuthBundle\AuthBundle;
+use Jul6Art\AuthBundle\Tests\Api\Fixtures\CodeSignInProvisionerDouble;
 use Jul6Art\AuthBundle\Tests\Api\Fixtures\OidcClientResolverDouble;
 use Jul6Art\AuthBundle\Tests\Api\Fixtures\OidcProviderDouble;
 use Jul6Art\AuthBundle\Tests\Api\Fixtures\RealmA\Account;
@@ -58,11 +60,13 @@ final class ApiTestKernel extends Kernel
      * @param bool $resolved  realm A's OpenID client told per request by a platform ({@see OidcClientResolverDouble}),
      *                        not by its configuration
      * @param bool $optionalB realm B's second factor optional (`two_factor: optional`), realm A's as the switch says
+     * @param bool $codeB     realm B signs in with a code received by e-mail, and creates an account for a new address
      */
     public function __construct(
         private readonly bool $twoFactorRequired,
         private readonly bool $resolved = false,
         private readonly bool $optionalB = false,
+        private readonly bool $codeB = false,
     ) {
         parent::__construct('test', true);
     }
@@ -108,7 +112,7 @@ final class ApiTestKernel extends Kernel
 
     private function buildDir(): string
     {
-        return \sprintf('%s/jul6art-auth-bundle-api-tests/%s%s%s', sys_get_temp_dir(), $this->twoFactorRequired ? 'required' : 'optional', $this->resolved ? '-resolved' : '', $this->optionalB ? '-optional-b' : '');
+        return \sprintf('%s/jul6art-auth-bundle-api-tests/%s%s%s%s', sys_get_temp_dir(), $this->twoFactorRequired ? 'required' : 'optional', $this->resolved ? '-resolved' : '', $this->optionalB ? '-optional-b' : '', $this->codeB ? '-code-b' : '');
     }
 
     private function configureContainer(ContainerBuilder $container): void
@@ -263,7 +267,8 @@ final class ApiTestKernel extends Kernel
                 'refresh_token_class' => $namespace.'\RefreshToken',
                 'reset_password_request_class' => $namespace.'\ResetPasswordRequest',
                 'issuer' => 'Realm '.strtoupper($realm),
-                'two_factor' => 'b' === $realm && $this->optionalB ? 'optional' : 'required',
+                'two_factor' => 'b' === $realm && ($this->optionalB || $this->codeB) ? 'optional' : 'required',
+                'code_sign_in' => ['enabled' => 'b' === $realm && $this->codeB],
                 'mail' => [
                     'from' => 'no-reply@'.$realm.'.test',
                     'reset_links' => ['en' => 'https://'.$realm.'.test/password/{token}', 'fr' => 'https://'.$realm.'.test/mot-de-passe/{token}'],
@@ -300,6 +305,10 @@ final class ApiTestKernel extends Kernel
         $container->setAlias(HttpClientInterface::class, 'http_client');
         if ($this->resolved) {
             $container->register(OidcClientResolverDouble::class, OidcClientResolverDouble::class)->setAutoconfigured(true);
+        }
+        if ($this->codeB) {
+            $container->register(CodeSignInProvisionerDouble::class, CodeSignInProvisionerDouble::class)->setAutowired(true);
+            $container->setAlias(CodeSignInProvisionerInterface::class, CodeSignInProvisionerDouble::class);
         }
 
         // Silent: the refusals the tests provoke are not news.
