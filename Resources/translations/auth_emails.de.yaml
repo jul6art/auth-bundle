@@ -1,0 +1,7 @@
+password_reset:
+    subject: 'Passwort zurücksetzen — %app%'
+    greeting: 'Hallo %name%,'
+    intro: 'Jemand hat ein neues Passwort für Ihr Konto bei %app% angefordert.'
+    action: 'Ein neues Passwort wählen'
+    expiry: 'Dieser Link ist eine Stunde gültig und kann nur einmal verwendet werden.'
+    ignore: 'Wenn Sie diese Anfrage nicht gestellt haben, ignorieren Sie diese Nachricht: Ihr Passwort bleibt unverändert.'
