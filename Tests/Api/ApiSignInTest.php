@@ -63,6 +63,18 @@ final class ApiSignInTest extends WebTestCase
         self::assertSame(0, $this->rows('b', RealmB\LoginRecord::class));
     }
 
+    public function testARealmWhoseSecondFactorIsOptionalSignsInByPasswordWhereTheOtherRealmDemandsIt(): void
+    {
+        $this->start(twoFactorRequired: true, optionalB: true);
+
+        $this->json('b', 'POST', '/api/login', ['email' => self::EMAIL, 'password' => self::PASSWORD]);
+        self::assertSame(['status' => 'status.signed_in'], $this->body());
+        self::assertNotNull($this->cookie('__Host-access_token'));
+
+        $this->json('a', 'POST', '/api/login', ['email' => self::EMAIL, 'password' => self::PASSWORD]);
+        self::assertSame(['status' => 'status.two_factor.enrolment_required'], $this->body());
+    }
+
     public function testAWrongPasswordSaysNothingOfTheAccount(): void
     {
         $this->start(twoFactorRequired: false);
@@ -321,15 +333,15 @@ final class ApiSignInTest extends WebTestCase
     #[\Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
-        return new ApiTestKernel(true === ($options['two_factor_required'] ?? false));
+        return new ApiTestKernel(true === ($options['two_factor_required'] ?? false), false, true === ($options['optional_b'] ?? false));
     }
 
     /**
      * A fresh pair of bases, with the same address in both realms and the same password.
      */
-    private function start(bool $twoFactorRequired): void
+    private function start(bool $twoFactorRequired, bool $optionalB = false): void
     {
-        $this->client = self::createClient(['two_factor_required' => $twoFactorRequired]);
+        $this->client = self::createClient(['two_factor_required' => $twoFactorRequired, 'optional_b' => $optionalB]);
         $this->client->disableReboot();
 
         // The budget of wrong codes outlives the kernel (a filesystem pool): each test starts with a full one.

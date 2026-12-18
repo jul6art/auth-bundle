@@ -55,12 +55,14 @@ final class ApiTestKernel extends Kernel
     public const string SECRET = 'a-secret-only-the-tests-know-and-long-enough-for-hs256';
 
     /**
-     * @param bool $resolved realm A's OpenID client told per request by a platform ({@see OidcClientResolverDouble}),
-     *                       not by its configuration
+     * @param bool $resolved  realm A's OpenID client told per request by a platform ({@see OidcClientResolverDouble}),
+     *                        not by its configuration
+     * @param bool $optionalB realm B's second factor optional (`two_factor: optional`), realm A's as the switch says
      */
     public function __construct(
         private readonly bool $twoFactorRequired,
         private readonly bool $resolved = false,
+        private readonly bool $optionalB = false,
     ) {
         parent::__construct('test', true);
     }
@@ -106,7 +108,7 @@ final class ApiTestKernel extends Kernel
 
     private function buildDir(): string
     {
-        return \sprintf('%s/jul6art-auth-bundle-api-tests/%s%s', sys_get_temp_dir(), $this->twoFactorRequired ? 'required' : 'optional', $this->resolved ? '-resolved' : '');
+        return \sprintf('%s/jul6art-auth-bundle-api-tests/%s%s%s', sys_get_temp_dir(), $this->twoFactorRequired ? 'required' : 'optional', $this->resolved ? '-resolved' : '', $this->optionalB ? '-optional-b' : '');
     }
 
     private function configureContainer(ContainerBuilder $container): void
@@ -261,6 +263,7 @@ final class ApiTestKernel extends Kernel
                 'refresh_token_class' => $namespace.'\RefreshToken',
                 'reset_password_request_class' => $namespace.'\ResetPasswordRequest',
                 'issuer' => 'Realm '.strtoupper($realm),
+                'two_factor' => 'b' === $realm && $this->optionalB ? 'optional' : 'required',
                 'mail' => [
                     'from' => 'no-reply@'.$realm.'.test',
                     'reset_links' => ['en' => 'https://'.$realm.'.test/password/{token}', 'fr' => 'https://'.$realm.'.test/mot-de-passe/{token}'],

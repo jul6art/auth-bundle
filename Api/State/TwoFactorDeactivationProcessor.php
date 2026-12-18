@@ -27,12 +27,13 @@ final readonly class TwoFactorDeactivationProcessor implements ProcessorInterfac
     #[\Override]
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): null
     {
-        // Where the sign-in demands it — production always does — it never goes.
-        if ($this->policy->required()) {
+        $account = $this->account->get();
+        // Where the sign-in demands it — production always does, unless the account's realm makes it optional — it
+        // never goes.
+        if ($this->policy->requiredFor($account)) {
             throw new AuthCodeException(Response::HTTP_FORBIDDEN, 'error.two_factor.required');
         }
 
-        $account = $this->account->get();
         if (!$account->isTotpAuthenticationEnabled()) {
             throw new AuthCodeException(Response::HTTP_CONFLICT, 'error.two_factor.not_enabled');
         }

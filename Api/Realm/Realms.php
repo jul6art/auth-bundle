@@ -23,6 +23,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *     login_record_class: class-string<LoginRecordInterface>,
  *     refresh_token_class: class-string<RefreshTokenInterface>,
  *     reset_password_request_class: class-string,
+ *     two_factor?: 'required'|'optional',
  *     issuer: string,
  *     mail: array{from: string, reset_links: array<string, string>, html_template: string, text_template: string, subject: string, translation_domain: string},
  *     oidc?: array{enabled: bool, issuer: string|null, client_id: string|null, client_secret: string|null, backchannel: string|null, after_sign_in: string, sign_in_page: string, methods: list<string>},

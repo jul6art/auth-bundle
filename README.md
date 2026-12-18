@@ -103,6 +103,7 @@ auth:
                 refresh_token_class: App\Entity\RefreshToken     # extends gesdinet's RefreshToken
                 reset_password_request_class: App\Entity\ResetPasswordRequest
                 issuer: Shop
+                two_factor: required                             # the default; "optional": each account chooses
                 mail:
                     from: '%env(MAILER_FROM)%'
                     reset_links:
@@ -110,6 +111,9 @@ auth:
                         fr: 'https://shop.example.org/mot-de-passe/{token}'
 ```
 
+- **A realm may make the second factor optional** (`two_factor: optional`, 2.14): its accounts then choose, in
+  production too, and one that enrolled still owes its code. The other realms keep the demand — production always
+  makes it, whatever `two_factor_required` says.
 - `Api\Account\TwoFactorAccountTrait` carries the second factor's columns (the secret encrypted at rest with
   core-bundle's `encrypted_string`).
 - The firewalls use the bundle's handlers: `LoginSuccessHandler`, `LoginFailureHandler`, `TwoFactorSuccessHandler`,

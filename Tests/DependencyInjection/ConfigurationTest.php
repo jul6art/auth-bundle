@@ -85,6 +85,23 @@ final class ConfigurationTest extends TestCase
         ], $shop['mail'] ?? null);
     }
 
+    public function testARealmDemandsTheSecondFactorUnlessItSaysItIsOptional(): void
+    {
+        $realm = static fn (array $extra): array => ['firewalls' => ['shop_login'], 'user_class' => 'App\Entity\User',
+            'login_record_class' => 'App\Entity\LoginRecord', 'refresh_token_class' => 'App\Entity\RefreshToken',
+            'reset_password_request_class' => 'App\Entity\ResetPasswordRequest', 'issuer' => 'Shop',
+            'mail' => ['from' => 'no-reply@example.org', 'reset_links' => ['en' => 'https://example.org/password/{token}']]] + $extra;
+
+        $required = $this->process([['api' => ['realms' => ['shop' => $realm([])]]]])['api'];
+        $optional = $this->process([['api' => ['realms' => ['shop' => $realm(['two_factor' => 'optional'])]]]])['api'];
+
+        self::assertSame('required', $this->twoFactorOf($required));
+        self::assertSame('optional', $this->twoFactorOf($optional));
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->process([['api' => ['realms' => ['shop' => $realm(['two_factor' => 'never'])]]]]);
+    }
+
     public function testARealmWithoutAResetLinkIsRefused(): void
     {
         $this->expectException(InvalidConfigurationException::class);
@@ -167,5 +184,16 @@ final class ConfigurationTest extends TestCase
     private function process(array $configs): array
     {
         return new Processor()->processConfiguration(new Configuration(), $configs);
+    }
+
+    private function twoFactorOf(mixed $api): mixed
+    {
+        self::assertIsArray($api);
+        $realms = $api['realms'] ?? null;
+        self::assertIsArray($realms);
+        $shop = $realms['shop'] ?? null;
+        self::assertIsArray($shop);
+
+        return $shop['two_factor'] ?? null;
     }
 }

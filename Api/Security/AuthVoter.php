@@ -49,7 +49,7 @@ final class AuthVoter extends Voter
         }
 
         return match ($attribute) {
-            self::SELF => $account->isTotpAuthenticationEnabled() || !$this->policy->required(),
+            self::SELF => $account->isTotpAuthenticationEnabled() || !$this->policy->requiredFor($account),
             default => !$account->isTotpAuthenticationEnabled(),
         };
     }
