@@ -22,8 +22,11 @@ final class ResetPasswordRequestRepository extends ServiceEntityRepository imple
         parent::__construct($registry, ResetPasswordRequest::class);
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     #[\Override]
-    public function createResetPasswordRequest(object $user, \DateTimeInterface $expiresAt, string $selector, string $hashedToken): ResetPasswordRequestInterface
+    public function createResetPasswordRequest(object $user, \DateTimeInterface $expiresAt, string $selector, string $hashedToken, array $context = []): ResetPasswordRequestInterface
     {
         if (!$user instanceof Account) {
             throw new \InvalidArgumentException('A reset request of realm A is for an account of realm A.');

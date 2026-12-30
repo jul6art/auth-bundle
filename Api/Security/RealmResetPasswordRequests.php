@@ -22,10 +22,19 @@ final readonly class RealmResetPasswordRequests implements ResetPasswordRequestR
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $context what the application gave to generateResetToken(), passed on when there is one
+     */
     #[\Override]
-    public function createResetPasswordRequest(object $user, \DateTimeInterface $expiresAt, string $selector, string $hashedToken): ResetPasswordRequestInterface
+    public function createResetPasswordRequest(object $user, \DateTimeInterface $expiresAt, string $selector, string $hashedToken, array $context = []): ResetPasswordRequestInterface
     {
-        return $this->repository()->createResetPasswordRequest($user, $expiresAt, $selector, $hashedToken);
+        $arguments = [$user, $expiresAt, $selector, $hashedToken];
+        if ([] !== $context) {
+            // The fifth argument joins the interface in reset-password-bundle 2.0.
+            $arguments[] = $context;
+        }
+
+        return $this->repository()->createResetPasswordRequest(...$arguments);
     }
 
     #[\Override]
