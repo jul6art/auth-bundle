@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jul6Art\AuthBundle\DependencyInjection;
 
+use Jul6Art\AuthBundle\Account\Dev\LoginLinkController;
 use Jul6Art\AuthBundle\Entity\User;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
@@ -94,7 +95,7 @@ class Configuration implements ConfigurationInterface
                             ->end()
                         ->end()
                         ->arrayNode('dev_login_link')
-                            ->info('app:dev:login-link and the target of its link (Jul6Art\\AuthBundle\\Account\\Dev\\LoginLinkController, routed by the application under when@dev). Registered in the "dev" environment only, whatever this says.')
+                            ->info('app:dev:login-link and the target of its link ('.LoginLinkController::class.', routed by the application under when@dev). Registered in the "dev" environment only, whatever this says.')
                             ->canBeEnabled()
                             ->children()
                                 ->scalarNode('firewall')

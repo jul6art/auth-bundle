@@ -285,13 +285,13 @@ class AuthExtension extends Extension implements PrependExtensionInterface
         if (interface_exists(UserPasswordHasherInterface::class)) {
             $container->register(PasswordWriter::class, PasswordWriter::class)->setAutowired(true);
             $container->setAlias('Jul6Art\AuthBundle\Api\Service\PasswordWriter', PasswordWriter::class)
-                ->setDeprecated('jul6art/auth-bundle', '2.8', 'The "%alias_id%" service is "Jul6Art\AuthBundle\Account\PasswordWriter" since 2.8.');
+                ->setDeprecated('jul6art/auth-bundle', '2.8', 'The "%alias_id%" service is "'.PasswordWriter::class.'" since 2.8.');
         }
 
         if (interface_exists(MailerInterface::class) && class_exists(TemplatedEmail::class)) {
             $container->register(PasswordResetMailer::class, PasswordResetMailer::class)->setAutowired(true);
             $container->setAlias('Jul6Art\AuthBundle\Api\Service\PasswordResetMailer', PasswordResetMailer::class)
-                ->setDeprecated('jul6art/auth-bundle', '2.8', 'The "%alias_id%" service is "Jul6Art\AuthBundle\Account\PasswordResetMailer" since 2.8.');
+                ->setDeprecated('jul6art/auth-bundle', '2.8', 'The "%alias_id%" service is "'.PasswordResetMailer::class.'" since 2.8.');
         }
 
         $config = \is_array($config) ? $config : [];
